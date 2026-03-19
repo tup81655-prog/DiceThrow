@@ -7,24 +7,28 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import kotlin.random.Random
-
+import androidx.lifecycle.ViewModelProvider
 
 class DieFragment : Fragment() {
 
     val DIESIDE = "sidenumber"
-    val ROLL_KEY = "current_role"
+
     lateinit var dieTextView: TextView
 
     private var dieSides: Int = 6
-    private var currentRoll: Int = 1
+
+    private lateinit var viewModel: DieViewModel
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         arguments?.let {
-            it.getInt(DIESIDE).run {
-                dieSides = this
-            }
+            dieSides = it.getInt(DIESIDE)
         }
+
+        viewModel = ViewModelProvider(requireActivity())[DieViewModel::class.java]
+        viewModel.dieSides = dieSides
     }
 
     override fun onCreateView(
@@ -39,21 +43,13 @@ class DieFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        if (currentRoll == 0) {
-            throwDie()
-        } else {
-            dieTextView.text = currentRoll.toString()
-        }
-    }
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putInt(ROLL_KEY, currentRoll)
+
+        dieTextView.text = viewModel.currentRoll.toString()
     }
 
-
-    private fun throwDie() {
-        dieTextView.text = Random.nextInt(from = 1 ,dieSides).toString()
-        dieTextView.text = currentRoll.toString()
+    fun throwDie() {
+        val roll = viewModel.rollDie()
+        dieTextView.text = roll.toString()
     }
 
     companion object {
@@ -63,5 +59,4 @@ class DieFragment : Fragment() {
             }
         }
     }
-
 }
